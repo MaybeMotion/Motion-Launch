@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["motion-launch", "motion-theme"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Keep debug builds reasonably fast for the UI.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,5 @@
+# Build output
+/target/
+
+# Release packages (attach these to a GitHub Release instead)
+/dist/
