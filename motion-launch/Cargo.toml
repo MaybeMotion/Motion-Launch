@@ -23,7 +23,8 @@ toml = "1"
 raw-window-handle = "0.6"
 winit = "0.30"
 notify = { version = "9", default-features = false }
-motion-theme = { path = "../motion-theme" }
+motion-theme = { path = "../../MotionShared/motion-theme" }
+motion-ui = { path = "../../MotionShared/motion-ui" }
 
 [dependencies.windows]
 version = "0.62"

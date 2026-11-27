@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["motion-launch", "motion-theme"]
+# motion-theme and motion-ui live in the shared repo next to this one:
+# Desktop\MotionShared (used by every Motion app).
+members = ["motion-launch"]
 
 [profile.release]
 opt-level = 3

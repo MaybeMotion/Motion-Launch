@@ -1476,6 +1476,7 @@ dependencies = [
  "eframe",
  "global-hotkey",
  "motion-theme",
+ "motion-ui",
  "notify",
  "nucleo-matcher",
  "raw-window-handle",
@@ -1495,6 +1496,15 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "toml",
+]
+
+[[package]]
+name = "motion-ui"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "motion-theme",
+ "windows",
 ]
 
 [[package]]
