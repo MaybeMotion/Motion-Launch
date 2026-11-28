@@ -31,6 +31,9 @@ Press **Alt+Space**, type, press **Enter**. Written in Rust.
   Results cascade in, and launching something sends out a soft bloom. A reduced-motion
   setting turns it all off.
 - Settings window for the shortcut, startup, folders, snippets, themes and motion.
+- **One look across the suite**: follows the theme and motion setting shared by the
+  Motion apps in `%APPDATA%\Motion\suite.toml` (e.g. set in MotionHub), and shares a
+  theme you pick here with them. Settings › Appearance › "Follow the Motion suite theme".
 
 ## Speed
 
@@ -38,14 +41,26 @@ Opens in under 10 ms, uses about 1 MB of memory while idle in the tray, and no C
 
 ## Building
 
-Requires Rust (MSVC toolchain) and the Windows SDK (for the exe icon).
+Requires Rust (MSVC toolchain), the Windows SDK (for the exe icon), and the shared
+Motion crates in a folder named `MotionShared` next to this one
+([MaybeMotion/Motion-Shared](https://github.com/MaybeMotion/Motion-Shared)):
 
 ```powershell
 cargo build --release
 .\target\release\MotionLaunch.exe
 ```
 
-Run the tests with `cargo test`.
+Run the tests with `cargo test`. To make a release (exe, zip, notices, checksums in
+`dist\`): `.\tools\package.ps1`.
+
+## Changes
+
+- **1.2.0**: follows the Motion suite's shared theme and motion setting (and shares
+  yours back); uses the shared MotionShared crates.
+- **1.1.0**: Wave/Ripple/Grow opening animations from the left, right or centre;
+  results cascade in; launch bloom; six new themes.
+- **1.0.0**: apps, files, calculator, web, system commands, snippets, media controls,
+  themes, frosted glass and a Settings window.
 
 ## Project layout
 
@@ -55,6 +70,8 @@ Run the tests with `cargo test`.
 | `motion-launch/src/media/` | Media control backends (Windows media controls, media keys; room for a direct MotionMusic backend). |
 | `motion-launch/src/ui/` | Styling, widgets, glyph icons and animations. |
 | `motion-launch/src/settings.rs` | The Settings window (runs as its own short-lived process). |
-| `motion-theme/` | The shared Motion theme format and built-in themes. |
+| `motion-launch/src/suite_sync.rs` | Following and sharing the suite's look (`suite.toml`). |
+| `..\MotionShared\` | Shared crates: `motion-theme` (themes, suite.toml) and `motion-ui` (egui look). |
+| `tools/package.ps1` | Builds a release into `dist\`. |
 
 Settings live in `%APPDATA%\MotionLaunch\config.toml`.
