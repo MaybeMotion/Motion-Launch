@@ -28,6 +28,9 @@ pub struct Config {
     pub file_folders: Vec<String>,
     /// Your text snippets and PowerShell commands.
     pub snippets: Vec<Snippet>,
+    /// Use (and share) the theme and animation setting of the whole Motion
+    /// suite, in %APPDATA%\Motion\suite.toml (e.g. as set in MotionHub).
+    pub follow_suite: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -142,6 +145,7 @@ impl Default for Config {
             web_search: "google".into(),
             file_folders: default_file_folders(),
             snippets: example_snippets(),
+            follow_suite: true,
         }
     }
 }
@@ -178,7 +182,8 @@ impl Config {
                           # open_direction  where wave/ripple start: \"left\", \"right\" or \"centre\"\n\
                           # web_search \"google\", \"bing\" or \"duckduckgo\"\n\
                           # file_folders  folders searched for files (add/remove in Settings > Files)\n\
-                          # [[snippets]]  your text snippets and PowerShell commands (edit in Settings > Snippets)\n\n";
+                          # [[snippets]]  your text snippets and PowerShell commands (edit in Settings > Snippets)\n\
+                          # follow_suite  true: use and share the Motion suite's theme (%APPDATA%\\Motion\\suite.toml)\n\n";
             let _ = std::fs::create_dir_all(config_dir());
             let _ = std::fs::write(Self::path(), format!("{header}{text}"));
         }

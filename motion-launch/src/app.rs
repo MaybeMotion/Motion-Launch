@@ -17,7 +17,7 @@ use crate::tray::{Tray, TrayCommand};
 use crate::ui::anim::{self, Follow};
 use crate::ui::{glyphs, reveal};
 use crate::ui::style::{self, mix, Palette};
-use crate::{brand, ipc, shell, window, winprefs};
+use crate::{brand, ipc, shell, suite_sync, window, winprefs};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
@@ -97,6 +97,11 @@ impl LaunchApp {
         }
         style::install_fonts(&ctx);
 
+        // The Motion suite's shared look (e.g. set in MotionHub), if following it.
+        let mut config = config;
+        suite_sync::adopt_at_start(&mut config);
+        suite_sync::watch(&ctx);
+
         let (themes, problems) = motion_theme::load_themes();
         let theme = motion_theme::find(&themes, &config.theme).clone();
         let palette = Palette::from_theme(&theme);
@@ -167,9 +172,17 @@ impl LaunchApp {
 
     /// Settings saved a new config: apply whatever changed, without a restart.
     fn apply_new_config(&mut self, ctx: &egui::Context) {
-        let new = Config::load();
+        let mut new = Config::load();
         if new == self.config {
             return;
+        }
+        // Following the suite just switched on: take its look now. Otherwise a
+        // theme/motion change made in Settings is shared with the other apps.
+        if new.follow_suite && !self.config.follow_suite {
+            let ids: Vec<String> = self.themes.iter().map(|t| t.id.clone()).collect();
+            suite_sync::follow(&mut new, &ids);
+        } else if new.theme != self.config.theme || new.animations != self.config.animations {
+            suite_sync::share(&new);
         }
         let old = std::mem::replace(&mut self.config, new);
         if old.hotkey != self.config.hotkey {
@@ -401,12 +414,14 @@ impl LaunchApp {
                 TrayCommand::SetTheme(id) => {
                     self.config.theme = id;
                     self.config.save();
+                    suite_sync::share(&self.config);
                     self.refresh_appearance(ctx, true);
                 }
                 TrayCommand::ToggleReducedMotion => {
                     let reduce = !self.reduced_motion;
                     self.config.animations = if reduce { Animations::Reduced } else { Animations::Full };
                     self.config.save();
+                    suite_sync::share(&self.config);
                     self.reduced_motion = reduce;
                 }
                 TrayCommand::OpenThemesFolder => {
@@ -469,6 +484,17 @@ impl eframe::App for LaunchApp {
         self.handle_tray(ctx);
         if ipc::take_config_changed() {
             self.apply_new_config(ctx);
+        }
+        // Another Motion app changed the suite's look: follow it.
+        if suite_sync::take_changed() {
+            let ids: Vec<String> = self.themes.iter().map(|t| t.id.clone()).collect();
+            if suite_sync::follow(&mut self.config, &ids) {
+                self.refresh_appearance(ctx, true);
+                if let Some(tray) = &self.tray {
+                    tray.show_theme(&self.theme().id.clone());
+                    tray.show_reduced_motion(self.reduced_motion);
+                }
+            }
         }
         if window::take_hide_request() {
             let now = ctx.input(|i| i.time);

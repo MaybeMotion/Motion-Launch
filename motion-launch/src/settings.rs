@@ -842,6 +842,22 @@ impl SettingsApp {
                     }
                 },
             );
+            widgets::divider(ui, &pal);
+            let mut follow = self.config.follow_suite;
+            let reduced = self.reduced;
+            let mut changed = false;
+            widgets::row(
+                ui,
+                &pal,
+                "Follow the Motion suite theme",
+                "Use the same theme and animation setting as your other Motion apps (for example the one picked in MotionHub). A theme you pick here is shared with them too.",
+                |ui| {
+                    changed = widgets::toggle(ui, &pal, &mut follow, reduced).changed();
+                },
+            );
+            if changed {
+                self.update_config(|c| c.follow_suite = follow);
+            }
         });
 
         widgets::group_label(ui, &pal, "Motion");

@@ -15,6 +15,7 @@ mod ranking;
 mod settings;
 mod shell;
 mod startup;
+mod suite_sync;
 mod tray;
 mod ui;
 mod window;
